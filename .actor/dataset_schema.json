@@ -1,0 +1,22 @@
+{
+  "actorSpecification": 1,
+  "fields": {},
+  "views": {
+    "overview": {
+      "title": "Overview",
+      "transformation": {
+        "fields": ["title", "company", "location", "postedAt", "url"]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "title": { "label": "Job Title", "format": "text" },
+          "company": { "label": "Company", "format": "text" },
+          "location": { "label": "Location", "format": "text" },
+          "postedAt": { "label": "Posted Date", "format": "text" },
+          "url": { "label": "Job URL", "format": "link" }
+        }
+      }
+    }
+  }
+}

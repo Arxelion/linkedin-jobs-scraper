@@ -6,39 +6,43 @@ import httpx
 
 
 async def fetch_page(url: str, headers: dict, proxy_config) -> str | None:
-    """Descarga una página rotando IP si LinkedIn responde 429."""
-    for intento in range(1, 6):
+    """Fetches a search page, rotating proxy IPs if LinkedIn returns 429."""
+    for attempt in range(1, 6):
         proxy_url = await proxy_config.new_url() if proxy_config else None
         try:
             async with httpx.AsyncClient(proxy=proxy_url, follow_redirects=True) as client:
                 response = await client.get(url, headers=headers, timeout=30.0)
                 if response.status_code == 200:
                     return response.text
-                Actor.log.warning(f"Intento {intento}: LinkedIn respondió {response.status_code}. Rotando IP...")
+                Actor.log.warning(
+                    f"Attempt {attempt}: Received status {response.status_code}. Rotating proxy IP..."
+                )
         except Exception as e:
-            Actor.log.warning(f"Intento {intento} falló ({e}). Reintentando...")
+            Actor.log.warning(f"Attempt {attempt} failed ({e}). Retrying...")
 
-        await asyncio.sleep(2 * intento)
+        await asyncio.sleep(2 * attempt)
     return None
 
 
 async def main() -> None:
     async with Actor:
         actor_input = await Actor.get_input() or {}
-        keywords = actor_input.get("keywords", "Python")
-        location = actor_input.get("location", "Chile")
+        keywords = actor_input.get("keywords", "Python Developer")
+        location = actor_input.get("location", "United States")
         max_results = int(actor_input.get("maxResults", 50))
 
         headers = {
             "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
-            "Accept-Language": "en-US,en;q=0.9,es;q=0.8",
+            "Accept-Language": "en-US,en;q=0.9",
         }
 
         proxy_config = await Actor.create_proxy_configuration()
         seen_urls = set()
         start = 0
 
-        Actor.log.info(f"Buscando hasta {max_results} empleos de '{keywords}' en '{location}'...")
+        Actor.log.info(
+            f"Searching up to {max_results} jobs for '{keywords}' in '{location}'..."
+        )
 
         while len(seen_urls) < max_results:
             params = urlencode({"keywords": keywords, "location": location, "start": start})
@@ -46,13 +50,15 @@ async def main() -> None:
 
             html = await fetch_page(url, headers, proxy_config)
             if not html:
-                Actor.log.warning("No se pudo descargar más páginas (bloqueo o fin de resultados). Deteniendo.")
+                Actor.log.warning(
+                    "Could not fetch additional pages (rate limit or end of listings). Stopping."
+                )
                 break
 
             soup = BeautifulSoup(html, "html.parser")
             cards = soup.find_all("li")
             if not cards:
-                Actor.log.info("No hay más ofertas disponibles.")
+                Actor.log.info("No more job listings available.")
                 break
 
             page_results = []
@@ -82,15 +88,17 @@ async def main() -> None:
 
             if page_results:
                 await Actor.push_data(page_results)
-                Actor.log.info(f"Página start={start}: +{len(page_results)} ofertas (Total: {len(seen_urls)}/{max_results})")
+                Actor.log.info(
+                    f"Offset {start}: +{len(page_results)} jobs extracted (Total: {len(seen_urls)}/{max_results})"
+                )
             else:
-                Actor.log.info("No se encontraron ofertas nuevas en esta página. Finalizando.")
+                Actor.log.info("No new unique listings found on this page. Finishing.")
                 break
 
             start += len(cards)
             await asyncio.sleep(1.5)
 
-        Actor.log.info(f"Listo. Se extrajeron {len(seen_urls)} ofertas en total.")
+        Actor.log.info(f"Done. Extracted {len(seen_urls)} job listings in total.")
 
 
 if __name__ == "__main__":

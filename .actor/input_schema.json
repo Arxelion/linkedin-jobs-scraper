@@ -4,18 +4,26 @@
   "schemaVersion": 1,
   "properties": {
     "keywords": {
-      "title": "Puesto o palabra clave",
+      "title": "Job Title or Keywords",
       "type": "string",
-      "description": "Ej: Python Developer, Marketing",
+      "description": "Job title, skill, or company name (e.g., Python Developer, Data Analyst, Marketing).",
       "editor": "textfield",
-      "prefill": "Python"
+      "prefill": "Python Developer"
     },
     "location": {
-      "title": "Ubicación",
+      "title": "Location",
       "type": "string",
-      "description": "Ej: Chile, Remote, Spain",
+      "description": "Country, city, or 'Worldwide' / 'Remote' (e.g., United States, Spain, Chile).",
       "editor": "textfield",
-      "prefill": "Chile"
+      "prefill": "United States"
+    },
+    "maxResults": {
+      "title": "Max Results",
+      "type": "integer",
+      "description": "Maximum number of job listings to extract.",
+      "default": 50,
+      "minimum": 1,
+      "maximum": 1000
     }
   },
   "required": ["keywords"]

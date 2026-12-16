@@ -1,8 +1,12 @@
 {
   "actorSpecification": 1,
   "name": "linkedin-jobs-scraper",
-  "title": "LinkedIn Jobs Scraper",
+  "title": "LinkedIn Jobs Scraper (No Login Required)",
+  "description": "Fast LinkedIn Jobs Scraper. Extract public job postings by keyword and location without cookies or login. Export to Excel, CSV, or JSON.",
   "version": "0.1",
   "input": "./input_schema.json",
-  "dockerfile": "../Dockerfile"
+  "dockerfile": "../Dockerfile",
+  "storages": {
+    "dataset": "./dataset_schema.json"
+  }
 }

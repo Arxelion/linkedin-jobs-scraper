@@ -15,16 +15,34 @@ async def main() -> None:
         url = f"https://www.linkedin.com/jobs-guest/jobs/api/seeMoreJobPostings/search?{params}"
 
         headers = {
-            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+            "Accept-Language": "en-US,en;q=0.9,es;q=0.8",
         }
+
+        # Configura el Proxy de Apify
+        proxy_config = await Actor.create_proxy_configuration()
 
         Actor.log.info(f"Buscando empleos de '{keywords}' en '{location}'...")
 
-        async with httpx.AsyncClient() as client:
-            response = await client.get(url, headers=headers, timeout=30.0)
-            response.raise_for_status()
+        html = None
+        for intento in range(1, 6):
+            proxy_url = await proxy_config.new_url() if proxy_config else None
+            try:
+                async with httpx.AsyncClient(proxy=proxy_url, follow_redirects=True) as client:
+                    response = await client.get(url, headers=headers, timeout=30.0)
+                    if response.status_code == 200:
+                        html = response.text
+                        break
+                    Actor.log.warning(f"Intento {intento}: LinkedIn respondió {response.status_code}. Rotando IP...")
+            except Exception as e:
+                Actor.log.warning(f"Intento {intento} falló ({e}). Reintentando...")
 
-        soup = BeautifulSoup(response.text, "html.parser")
+            await asyncio.sleep(2 * intento)
+
+        if not html:
+            raise RuntimeError("LinkedIn bloqueó todos los intentos. Prueba usando proxies residenciales en Apify.")
+
+        soup = BeautifulSoup(html, "html.parser")
         cards = soup.find_all("li")
         results = []
 

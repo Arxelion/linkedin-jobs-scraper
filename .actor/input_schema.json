@@ -1,0 +1,22 @@
+{
+  "title": "LinkedIn Jobs Scraper Input",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "keywords": {
+      "title": "Puesto o palabra clave",
+      "type": "string",
+      "description": "Ej: Python Developer, Marketing",
+      "editor": "textfield",
+      "prefill": "Python"
+    },
+    "location": {
+      "title": "Ubicación",
+      "type": "string",
+      "description": "Ej: Chile, Remote, Spain",
+      "editor": "textfield",
+      "prefill": "Chile"
+    }
+  },
+  "required": ["keywords"]
+}

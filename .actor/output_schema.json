@@ -4,6 +4,7 @@
   "description": "Extracted LinkedIn job postings stored in the default dataset.",
   "properties": {
     "results": {
+      "type": "string",
       "title": "Job Listings",
       "description": "List of extracted LinkedIn jobs with title, company, location, posted date, and URL.",
       "template": "{{links.apiDefaultDatasetUrl}}/items?view=overview"

@@ -5,6 +5,7 @@
   "description": "Fast LinkedIn Jobs Scraper. Extract public job postings by keyword and location without cookies or login. Export to Excel, CSV, or JSON.",
   "version": "0.1",
   "input": "./input_schema.json",
+  "output": "./output_schema.json",
   "dockerfile": "../Dockerfile",
   "storages": {
     "dataset": "./dataset_schema.json"
